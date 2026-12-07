@@ -203,12 +203,93 @@
     .contact a { display: inline-flex; min-height: 2.75rem; align-items: center; color: var(--silver); }
     .contact a:hover { color: var(--gold); }
     .foot .serif { color: var(--silver); font-size: 1.15rem; }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.42) 100%),
+        repeating-linear-gradient(to bottom, rgb(200 198 193 / 0.045) 0 1px, transparent 1px 4px);
+    }
+    .veil { border-top: 1px solid rgb(198 161 91 / 0.55); }
+    .mark { display: inline-flex; align-items: center; gap: 0.75rem; }
+    .live-pip {
+      width: 0.45rem; height: 0.45rem; flex: none; border-radius: 999px;
+      background: var(--gold);
+      box-shadow: 0 0 0 0 rgb(198 161 91 / 0.55);
+      animation: pip 2.6s ease-out infinite;
+    }
+    .safe { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+    .safe span { position: absolute; width: 12px; height: 12px; border: 1px solid rgb(198 161 91 / 0.7); }
+    .safe span:nth-child(1) { top: 8px; left: 8px; border-right: 0; border-bottom: 0; }
+    .safe span:nth-child(2) { top: 8px; right: 8px; border-left: 0; border-bottom: 0; }
+    .safe span:nth-child(3) { bottom: 8px; left: 8px; border-right: 0; border-top: 0; }
+    .safe span:nth-child(4) { bottom: 8px; right: 8px; border-left: 0; border-top: 0; }
+    nav a[aria-current="true"] { color: var(--gold); box-shadow: inset 0 -1px 0 var(--gold); }
+    .card { transition: background-color 0.2s ease, box-shadow 0.3s ease; }
+    .card:hover { background: var(--surface); box-shadow: inset 2px 0 0 var(--gold); }
+    main > section.tuned .veil,
+    main > section.tuned img,
+    main > section.tuned .card { animation: arrive 0.72s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    main > section.tuned .card:nth-child(2) { animation-delay: 90ms; }
+    main > section.tuned .card:nth-child(3) { animation-delay: 180ms; }
+    .slate {
+      position: fixed; inset: 0; z-index: 40; display: grid; place-items: center;
+      text-align: center; pointer-events: none; background: #070707;
+      animation: slate-life 820ms linear both;
+    }
+    .slate[hidden] { display: none; }
+    .slate::before {
+      content: ""; position: absolute; inset: 0; opacity: 0.35;
+      background: repeating-linear-gradient(to bottom, rgb(200 198 193 / 0.22) 0 1px, transparent 1px 3px);
+      animation: scan 0.28s linear infinite;
+    }
+    .slate-bar {
+      position: absolute; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--silver), transparent);
+      animation: bar 820ms ease-in-out both;
+    }
+    .slate-num, .slate-title { position: relative; }
+    .slate-num { color: var(--silver); font-size: 0.75rem; letter-spacing: 0.24em; text-transform: uppercase; }
+    .slate-title {
+      margin-top: 0.4rem; color: var(--gold);
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(3.2rem, 9vw, 6rem); line-height: 0.9;
+    }
+    @keyframes pip {
+      0% { box-shadow: 0 0 0 0 rgb(198 161 91 / 0.55); }
+      70% { box-shadow: 0 0 0 8px rgb(198 161 91 / 0); }
+      100% { box-shadow: 0 0 0 0 rgb(198 161 91 / 0); }
+    }
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes slate-life {
+      0% { opacity: 0; } 14% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; }
+    }
+    @keyframes scan { to { transform: translateY(3px); } }
+    @keyframes bar { 0% { top: 8%; } 100% { top: 92%; } }
+    @media (prefers-reduced-motion: reduce) {
+      .live-pip, .slate, .slate::before, .slate-bar,
+      main > section.tuned .veil, main > section.tuned img, main > section.tuned .card { animation: none; }
+    }
   </style>
 </head>
 <body>
+  <div class="safe" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <div class="slate" hidden>
+    <span class="slate-bar"></span>
+    <div>
+      <p class="slate-num"></p>
+      <p class="slate-title"></p>
+    </div>
+  </div>
   <header>
     <div class="wrap bar">
-      <a class="mark" href="#top">Bernard Keister VI</a>
+      <a class="mark" href="#top"><span class="live-pip" aria-hidden="true"></span>Bernard Keister VI</a>
       <nav>
         <ul>
           <li><a href="#about">About</a></li>
@@ -362,5 +443,63 @@
       <p>Content and Media Management</p>
     </div>
   </footer>
+  <script>
+    const slates = {
+      top: ["00", "Open"],
+      about: ["01", "About"],
+      structure: ["02", "Structure"],
+      projects: ["03", "Work"],
+      esports: ["03", "Work"],
+      "content-creation": ["04", "Content"],
+      "live-production": ["05", "Live"],
+      videography: ["06", "Video"],
+      plan: ["07", "Plan"],
+      contact: ["08", "Contact"]
+    };
+    const slate = document.querySelector(".slate");
+    const sections = [...document.querySelectorAll("main > section")];
+    let timers = [];
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const watch = new IntersectionObserver((entries) => {
+      for (const entry of entries) if (entry.isIntersecting) entry.target.classList.add("tuned");
+    }, { threshold: 0.18 });
+    const spy = new IntersectionObserver((entries) => {
+      const hit = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (!hit || !hit.target.id) return;
+      const id = hit.target.id === "esports" ? "projects" : hit.target.id;
+      document.querySelectorAll("nav a").forEach((link) => {
+        const on = link.getAttribute("href") === "#" + id;
+        if (on) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+    }, { rootMargin: "-12% 0px -75% 0px", threshold: 0 });
+    sections.forEach((section) => {
+      watch.observe(section);
+      if (section.id) spy.observe(section);
+    });
+    requestAnimationFrame(() => sections[0] && sections[0].classList.add("tuned"));
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest("a[href^='#']");
+      if (!link) return;
+      const id = link.getAttribute("href").slice(1);
+      const target = document.getElementById(id);
+      if (!target) return;
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return;
+      event.preventDefault();
+      const go = () => {
+        target.scrollIntoView({ behavior: "auto" });
+        history.replaceState(null, "", "#" + id);
+      };
+      timers.forEach((timer) => clearTimeout(timer));
+      if (reduce) { slate.hidden = true; go(); return; }
+      const card = slates[id] || ["", id];
+      slate.querySelector(".slate-num").textContent = card[0];
+      slate.querySelector(".slate-title").textContent = card[1];
+      slate.hidden = true;
+      void slate.offsetWidth;
+      slate.hidden = false;
+      timers = [setTimeout(go, 280), setTimeout(() => { slate.hidden = true; }, 820)];
+    });
+  </script>
 </body>
 </html>
