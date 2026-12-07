@@ -144,7 +144,22 @@
     }
     .about p { margin-top: 1rem; max-width: 42rem; }
     .about p:first-child { margin-top: 0; }
-    .shots { display: grid; gap: 0.75rem; }
+    .side {
+      display: grid;
+      gap: 2.5rem;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .side { grid-template-columns: 1fr 16rem; }
+    }
+    .side-portrait {
+      width: min(100%, 16rem);
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      object-position: top;
+      border: 1px solid var(--gold);
+    }
+    video.piece { width: 100%; margin-top: 2rem; border: 1px solid var(--line); background: #000; }
     .shots img { width: 100%; object-fit: cover; display: block; }
     .shot-campus { aspect-ratio: 3 / 4; border: 1px solid var(--gold); object-position: top; }
     .shot-face { aspect-ratio: 1; border: 1px solid var(--line); object-position: top; }
@@ -228,15 +243,17 @@
         </div>
         <div class="shots">
           <img class="shot-campus" src="about-campus.jpg" alt="Bernard Keister VI beside a campus rock painted Happy 1st Day">
-          <img class="shot-face" src="about-portrait.jpg" alt="Bernard Keister VI">
         </div>
       </div>
     </section>
     <section id="structure">
-      <div class="veil">
-        <p class="eyebrow">Structure</p>
-        <h2>Three areas of practice</h2>
-        <p class="lede">Three lanes, so a visitor can see the direction before the individual pieces. Sugar Shockers is the finished sample. The other two lanes are the work I am training for.</p>
+      <div class="side">
+        <div class="veil">
+          <p class="eyebrow">Structure</p>
+          <h2>Three areas of practice</h2>
+          <p class="lede">Three lanes, so a visitor can see the direction before the individual pieces. Sugar Shockers and Cedarville Esports are the finished samples. Live production is the lane I am still training for.</p>
+        </div>
+        <img class="side-portrait" src="about-portrait.jpg" alt="Bernard Keister VI">
       </div>
       <div class="grid">
         <a class="card" href="#content-creation">
@@ -272,6 +289,24 @@
         <source src="sugar-shockers.wav" type="audio/wav">
       </audio>
     </section>
+    <section id="esports">
+      <div class="veil">
+        <p class="eyebrow">Selected work</p>
+        <h2>Cedarville Esports</h2>
+        <p class="lede light">A profile of Cedarville's Super Smash Bros. team, made for my Video Production class. The interview is with Greg Rose. I made the piece with Luke, who has since graduated.</p>
+        <p class="lede light">I ran the camera for the whole shoot, set and struck the lights, and recorded the sound. I collected the talent releases. In post I mixed the audio and added the graphics. Luke wrote the questions, asked them off camera, cut the picture, and exported the final.</p>
+        <p class="lede light">The piece had to be about the team, not a reel of gameplay. The interview, the room, and the graphics had to carry one story.</p>
+        <dl class="facts">
+          <div><dt>Role</dt><dd>Camera, lighting, sound, and graphics</dd></div>
+          <div><dt>With</dt><dd>Luke</dd></div>
+          <div><dt>Class</dt><dd>Video Production</dd></div>
+        </dl>
+        <p class="later">Music: Saturday Night Live by Diego Morales.</p>
+      </div>
+      <video class="piece" controls playsinline preload="metadata" poster="esports-poster.jpg">
+        <source src="esports.mp4" type="video/mp4">
+      </video>
+    </section>
     <section id="content-creation">
       <div class="veil">
         <p class="eyebrow">01</p>
@@ -290,7 +325,7 @@
       <div class="veil">
         <p class="eyebrow">03</p>
         <h2>Videography</h2>
-        <p class="later">I got in by asking a friend if they needed an editor. Cutting picture so a story lands is still how I think about this work.</p>
+        <p class="later">Cedarville Esports is the finished piece in this lane. I shot it, lit it, recorded the sound, and added the graphics.</p>
       </div>
     </section>
     <section id="contact">
